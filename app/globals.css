@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+/*
+  Life OS design tokens — dark by default, oklch colour space.
+  Neutral "ink" ramp: ink-0 = deepest background, ink-4 = primary text.
+  One accent + semantic ok / warn / danger. Mono font for numbers.
+*/
+@theme {
+  /* neutral ink ramp (hue ~264, cool slate) */
+  --color-ink-0: oklch(0.17 0.012 264); /* app background */
+  --color-ink-1: oklch(0.21 0.014 264); /* panel / surface */
+  --color-ink-2: oklch(0.30 0.016 264); /* borders, hairlines */
+  --color-ink-3: oklch(0.65 0.02 264); /* muted text, icons */
+  --color-ink-4: oklch(0.97 0.005 264); /* primary text */
+
+  /* accent (cyan) */
+  --color-accent: oklch(0.8 0.12 195);
+  --color-accent-muted: oklch(0.62 0.1 195);
+  --color-accent-fg: oklch(0.18 0.02 220);
+
+  /* semantic */
+  --color-ok: oklch(0.8 0.15 155);
+  --color-warn: oklch(0.84 0.15 85);
+  --color-danger: oklch(0.7 0.19 25);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
+
+  --radius-panel: 1rem;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-ink-0);
+  color: var(--color-ink-4);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Glassmorphism surface used by the shared Panel wrapper. */
+@utility glass {
+  background: color-mix(in oklab, var(--color-ink-1) 72%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid color-mix(in oklab, var(--color-ink-2) 70%, transparent);
+}
+
+/* Tabular, monospace numerals for figures and counters. */
+@utility nums {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
