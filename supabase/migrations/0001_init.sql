@@ -81,7 +81,7 @@ create table if not exists memory_chunks (
   source_type  text not null,       -- capture | task | journal | habit | meal ...
   source_id    uuid,
   text         text not null,
-  embedding    vector(1536),
+  embedding    vector(768),          -- Gemini text-embedding-004 (free tier)
   created_at   timestamptz not null default now()
 );
 create index if not exists memory_chunks_user_idx on memory_chunks (user_id);
@@ -120,7 +120,7 @@ alter table audit_log     enable row level security;
 -- ---------------------------------------------------------------------------
 create or replace function match_memory_chunks (
   p_user_id     text,
-  query_embedding vector(1536),
+  query_embedding vector(768),
   match_count   int default 20
 )
 returns table (

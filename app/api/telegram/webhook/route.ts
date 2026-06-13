@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { toFile } from "openai";
 import { ingestCapture, PRIORITY_BY_URGENCY } from "@/lib/capture";
-import { getOpenAI } from "@/lib/clients";
+import { transcribeAudio } from "@/lib/transcribe";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { URGENCIES, URGENCY_LABELS, type Urgency } from "@/lib/types";
 
@@ -96,9 +95,8 @@ export async function POST(req: Request) {
 }
 
 async function transcribeTelegramFile(fileId: string): Promise<string | null> {
-  const openai = getOpenAI();
   const token = process.env.TELEGRAM_BOT_TOKEN;
-  if (!openai || !token) return null;
+  if (!token) return null;
   try {
     const gf = (await fetch(api(`getFile?file_id=${fileId}`)).then((r) =>
       r.json(),
@@ -109,13 +107,8 @@ async function transcribeTelegramFile(fileId: string): Promise<string | null> {
       `https://api.telegram.org/file/bot${token}/${path}`,
     );
     const buf = Buffer.from(await audio.arrayBuffer());
-    // Telegram voice notes are OGG/Opus — give Whisper the right filename + type.
-    const file = await toFile(buf, "audio.ogg", { type: "audio/ogg" });
-    const tr = await openai.audio.transcriptions.create({
-      file,
-      model: "whisper-1",
-    });
-    return tr.text?.trim() ?? null;
+    // Telegram voice notes are OGG/Opus.
+    return transcribeAudio(buf, "audio/ogg");
   } catch (e) {
     console.error("[tg] transcribe failed:", e);
     return null;

@@ -1,6 +1,8 @@
 import {
+  getGemini,
   getAnthropic,
   getOpenAI,
+  GEMINI_MODEL,
   ANTHROPIC_MODEL,
   OPENAI_CLASSIFIER_MODEL,
 } from "@/lib/clients";
@@ -12,7 +14,7 @@ import {
 } from "@/lib/types";
 
 export type ClassifyResult = Classification & {
-  llm_source: "anthropic" | "openai" | "regex";
+  llm_source: "gemini" | "anthropic" | "openai" | "regex";
 };
 
 const KINDS: CaptureKind[] = ["task", "note", "journal", "decision"];
@@ -39,8 +41,28 @@ const SYSTEM = `You classify a personal capture (a quick voice or text note) int
 
 Output JSON only.`;
 
-/** Classify a capture. Anthropic primary -> OpenAI fallback -> regex last resort. */
+/** Classify a capture. Gemini primary -> Anthropic -> OpenAI -> regex last resort. */
 export async function classifyCapture(text: string): Promise<ClassifyResult> {
+  const gemini = getGemini();
+  if (gemini) {
+    try {
+      const res = await gemini.models.generateContent({
+        model: GEMINI_MODEL,
+        contents: text,
+        config: {
+          systemInstruction: SYSTEM,
+          responseMimeType: "application/json",
+          temperature: 0,
+        },
+      });
+      if (res.text) {
+        return { ...normalize(JSON.parse(res.text)), llm_source: "gemini" };
+      }
+    } catch (e) {
+      console.error("[classify] gemini failed:", e);
+    }
+  }
+
   const anthropic = getAnthropic();
   if (anthropic) {
     try {

@@ -1,11 +1,24 @@
 import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
+import { GoogleGenAI } from "@google/genai";
 import { optionalEnv } from "./env";
 
+let gemini: GoogleGenAI | null = null;
 let anthropic: Anthropic | null = null;
 let openai: OpenAI | null = null;
 
-/** Anthropic client, or null if no key configured (lets callers fall back). */
+/**
+ * Google Gemini client — the free-tier default for classification, embeddings,
+ * and audio transcription. Null if no key configured.
+ */
+export function getGemini(): GoogleGenAI | null {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return null;
+  if (!gemini) gemini = new GoogleGenAI({ apiKey: key });
+  return gemini;
+}
+
+/** Anthropic client (optional fallback classifier). Null if no key. */
 export function getAnthropic(): Anthropic | null {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return null;
@@ -13,7 +26,7 @@ export function getAnthropic(): Anthropic | null {
   return anthropic;
 }
 
-/** OpenAI client (Whisper, embeddings, fallback classifier), or null if no key. */
+/** OpenAI client (optional fallback classifier / Whisper). Null if no key. */
 export function getOpenAI(): OpenAI | null {
   const key = process.env.OPENAI_API_KEY;
   if (!key) return null;
@@ -21,10 +34,15 @@ export function getOpenAI(): OpenAI | null {
   return openai;
 }
 
-// Classifier model (guide's documented default; override via env).
+// Gemini (free tier).
+export const GEMINI_MODEL = optionalEnv("GEMINI_MODEL", "gemini-2.0-flash");
+// text-embedding-004 -> 768 dims (must match the vector() column in 0001_init.sql).
+export const GEMINI_EMBED_MODEL = "text-embedding-004";
+export const EMBED_DIMS = 768;
+
+// Optional paid fallbacks.
 export const ANTHROPIC_MODEL = optionalEnv("ANTHROPIC_MODEL", "claude-sonnet-4-6");
 export const OPENAI_CLASSIFIER_MODEL = optionalEnv(
   "OPENAI_CLASSIFIER_MODEL",
   "gpt-4o-mini",
 );
-export const EMBEDDING_MODEL = "text-embedding-3-small";
