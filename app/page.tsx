@@ -1,16 +1,35 @@
+import { Shell } from "@/components/dashboard/Shell";
+import { OperatorCard } from "@/components/dashboard/cards/OperatorCard";
+import { SessionCard } from "@/components/dashboard/cards/SessionCard";
+import { HabitTrackerCard } from "@/components/dashboard/cards/HabitTrackerCard";
+import { CalendarCard } from "@/components/dashboard/cards/CalendarCard";
+import { NutritionCard } from "@/components/dashboard/cards/NutritionCard";
+import { GoalsCard } from "@/components/dashboard/cards/GoalsCard";
+import { FinancePulseCard } from "@/components/dashboard/cards/FinancePulseCard";
+
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-3 px-6 text-center">
-      <p className="nums text-accent text-sm tracking-[0.3em] uppercase">
-        Life OS
-      </p>
-      <h1 className="text-ink-4 max-w-md text-2xl font-semibold tracking-tight">
-        Foundation ready.
-      </h1>
-      <p className="text-ink-3 max-w-sm text-sm">
-        Your AI-native personal operating system. The dashboard shell is up
-        next.
-      </p>
-    </main>
+    <Shell active="home">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* Left rail */}
+        <div className="flex flex-col gap-4 lg:col-span-3">
+          <OperatorCard />
+          <FinancePulseCard />
+          <GoalsCard />
+        </div>
+
+        {/* Centre */}
+        <div className="flex flex-col gap-4 lg:col-span-6">
+          <SessionCard />
+          <HabitTrackerCard />
+          <CalendarCard />
+        </div>
+
+        {/* Right rail */}
+        <div className="flex flex-col gap-4 lg:col-span-3">
+          <NutritionCard />
+        </div>
+      </div>
+    </Shell>
   );
 }
