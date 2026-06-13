@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { tabs, operator, type TabKey } from "@/lib/config";
 import { Clock } from "./Clock";
+import { UserMenu } from "./UserMenu";
 
 export function TopRail({ active }: { active: TabKey }) {
   return (
@@ -39,12 +40,7 @@ export function TopRail({ active }: { active: TabKey }) {
       {/* Date/time + avatar */}
       <div className="flex shrink-0 items-center gap-3">
         <Clock />
-        <div
-          className="bg-ink-2 text-ink-4 grid h-8 w-8 place-items-center rounded-full text-xs font-semibold"
-          title={operator.name}
-        >
-          {operator.name.slice(0, 1).toUpperCase()}
-        </div>
+        <UserMenu name={operator.name} />
       </div>
     </header>
   );
