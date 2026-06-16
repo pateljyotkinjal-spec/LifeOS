@@ -7,6 +7,9 @@ import { NutritionCard } from "@/components/dashboard/cards/NutritionCard";
 import { GoalsCard } from "@/components/dashboard/cards/GoalsCard";
 import { FinancePulseCard } from "@/components/dashboard/cards/FinancePulseCard";
 
+// Personal live data — never statically cache.
+export const dynamic = "force-dynamic";
+
 export default function Home() {
   return (
     <Shell active="home">
