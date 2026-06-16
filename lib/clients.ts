@@ -34,10 +34,10 @@ export function getOpenAI(): OpenAI | null {
   return openai;
 }
 
-// Gemini (free tier).
-export const GEMINI_MODEL = optionalEnv("GEMINI_MODEL", "gemini-2.0-flash");
-// text-embedding-004 -> 768 dims (must match the vector() column in 0001_init.sql).
-export const GEMINI_EMBED_MODEL = "text-embedding-004";
+// Gemini (free tier). The 2.5 family is on the free tier; the 2.0 family is not.
+export const GEMINI_MODEL = optionalEnv("GEMINI_MODEL", "gemini-2.5-flash");
+// gemini-embedding-001 truncated to 768 dims (must match vector() in 0001_init.sql).
+export const GEMINI_EMBED_MODEL = "gemini-embedding-001";
 export const EMBED_DIMS = 768;
 
 // Optional paid fallbacks.
