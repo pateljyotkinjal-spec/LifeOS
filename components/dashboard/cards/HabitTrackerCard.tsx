@@ -1,28 +1,90 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Panel } from "../Panel";
 import { Check } from "lucide-react";
+import { habits } from "@/lib/config";
 
-// Placeholder — synced to daily_logs.notes JSON via /api/habits/[date] in Part 5.3.
-const HABITS = [
-  "Workout",
-  "Read 20m",
-  "No sugar",
-  "Deep work 2h",
-  "Walk 8k steps",
-  "Sleep by 11",
-];
+type HabitLog = { date: string; done: string[] };
+
+function clientDateKey(): string {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: tz,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
 
 export function HabitTrackerCard() {
-  const [done, setDone] = useState<Set<string>>(new Set(["Workout", "Read 20m"]));
+  const [done, setDone] = useState<Set<string>>(new Set());
+  const [dateKey, setDateKey] = useState<string>("");
+  const dirtyRef = useRef(false);
 
-  const toggle = (h: string) =>
-    setDone((prev) => {
-      const next = new Set(prev);
-      next.has(h) ? next.delete(h) : next.add(h);
-      return next;
+  // Compute today's date key on the client to avoid SSR hydration mismatch.
+  useEffect(() => {
+    const today = clientDateKey();
+    setDateKey(today);
+
+    // Restore from localStorage for instant paint.
+    const cacheKey = `lifeos-habits-${today}`;
+    const cached = localStorage.getItem(cacheKey);
+    if (cached) {
+      try {
+        const parsed = JSON.parse(cached) as string[];
+        if (Array.isArray(parsed)) {
+          setDone(new Set(parsed));
+        }
+      } catch {
+        // ignore malformed cache
+      }
+    }
+
+    // Fetch server state — only apply if user hasn't already toggled.
+    fetch(`/api/habits?days=1`)
+      .then((r) => r.json())
+      .then((data: { logs: HabitLog[] }) => {
+        if (dirtyRef.current) return; // user already acted — skip clobbering
+        const todayLog = data.logs.find((l) => l.date === today);
+        if (todayLog) {
+          const serverDone = new Set(todayLog.done);
+          setDone(serverDone);
+          localStorage.setItem(cacheKey, JSON.stringify(todayLog.done));
+        }
+      })
+      .catch((err) => console.error("[HabitTrackerCard] GET failed:", err));
+  }, []);
+
+  const toggle = (habit: string) => {
+    if (!dateKey) return;
+    dirtyRef.current = true;
+
+    // Compute next state.
+    const prevDone = done;
+    const nextSet = new Set(prevDone);
+    nextSet.has(habit) ? nextSet.delete(habit) : nextSet.add(habit);
+    const nextArr = Array.from(nextSet);
+
+    // Optimistic update.
+    setDone(nextSet);
+    localStorage.setItem(`lifeos-habits-${dateKey}`, JSON.stringify(nextArr));
+
+    // Persist to server.
+    fetch(`/api/habits/${dateKey}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ done: nextArr }),
+    }).catch((err) => {
+      console.error("[HabitTrackerCard] POST failed:", err);
+      // Revert optimistic update.
+      setDone(prevDone);
+      localStorage.setItem(
+        `lifeos-habits-${dateKey}`,
+        JSON.stringify(Array.from(prevDone)),
+      );
     });
+  };
 
   return (
     <Panel
@@ -30,12 +92,12 @@ export function HabitTrackerCard() {
       title="Habits"
       action={
         <span className="nums text-ink-3 text-xs">
-          {done.size}/{HABITS.length}
+          {done.size}/{habits.length}
         </span>
       }
     >
       <div className="grid grid-cols-2 gap-2">
-        {HABITS.map((h) => {
+        {habits.map((h) => {
           const isDone = done.has(h);
           return (
             <button

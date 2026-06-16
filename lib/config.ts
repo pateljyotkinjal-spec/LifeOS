@@ -18,6 +18,16 @@ export type TabKey =
   | "journal"
   | "health";
 
+/** The canonical ordered list of daily habits tracked in HabitTrackerCard. */
+export const habits: string[] = [
+  "Workout",
+  "Read 20m",
+  "No sugar",
+  "Deep work 2h",
+  "Walk 8k steps",
+  "Sleep by 11",
+];
+
 export const tabs: { key: TabKey; label: string; href: string }[] = [
   { key: "home", label: "Home", href: "/" },
   { key: "crm", label: "CRM", href: "/crm" },
