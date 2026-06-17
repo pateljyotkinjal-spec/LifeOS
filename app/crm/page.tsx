@@ -1,11 +1,15 @@
-import { TabStub } from "@/components/dashboard/TabStub";
+import { Shell } from "@/components/dashboard/Shell";
+import { CrmBoard } from "@/components/crm/CrmBoard";
+import { listTasks } from "@/lib/data/tasks";
 
-export default function CrmPage() {
+export const dynamic = "force-dynamic";
+
+export default async function CrmPage() {
+  const initialTasks = await listTasks({ status: "open" });
+
   return (
-    <TabStub
-      active="crm"
-      title="CRM"
-      note="Tasks across four urgency tiers with Smart / Kanban / Category views — built in Part 5.4."
-    />
+    <Shell active="crm">
+      <CrmBoard initialTasks={initialTasks} />
+    </Shell>
   );
 }
