@@ -79,3 +79,22 @@ export type DailyNotes = {
   goals_month_items?: GoalItem[];
   finance?: FinanceSnapshot;
 };
+
+// --- memory layer (Part 6) ------------------------------------------------
+
+/** One row returned by the match_memory_chunks RPC. */
+export type MemorySearchResult = {
+  id: string;
+  source_type: string;
+  source_id: string | null;
+  text: string;
+  similarity: number;
+  created_at: string;
+};
+
+/** Grouped summary used in the Brain tab side panel. */
+export type MemorySourceSummary = {
+  source_type: string;
+  count: number;
+  last_created_at: string;
+};
