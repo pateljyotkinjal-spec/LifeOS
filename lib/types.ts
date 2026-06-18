@@ -72,12 +72,30 @@ export type FinanceSnapshot = {
   notes?: string;
 };
 
+export type UserProfile = {
+  height_cm: number;
+  weight_kg: number;
+  age: number;
+  sex: "male" | "female";
+  activity: "sedentary" | "light" | "moderate" | "active" | "very_active";
+  goal: "lose" | "maintain" | "gain";
+  goal_rate: 0.25 | 0.5 | 1.0;
+};
+
+export type WeightLog = {
+  kg: number;
+  lbs: number;
+};
+
 export type DailyNotes = {
   habits?: HabitState;
   nutrition?: { meals: Meal[] };
   goals_week_items?: GoalItem[];
   goals_month_items?: GoalItem[];
   finance?: FinanceSnapshot;
+  weight?: WeightLog;
+  /** Used on sentinel date "2000-01-03" to store UserProfile. */
+  profile?: UserProfile;
 };
 
 // --- memory layer (Part 6) ------------------------------------------------

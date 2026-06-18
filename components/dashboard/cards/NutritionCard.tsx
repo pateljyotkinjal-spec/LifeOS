@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { Panel } from "../Panel";
 import type { Meal } from "@/lib/types";
 
-const TARGET_KCAL = 2200;
+// Default fallback — overridden by profile TDEE on mount
+const DEFAULT_TARGET_KCAL = 2200;
 
 /** YYYY-MM-DD in the browser's local timezone — no SSR, avoids hydration mismatch. */
 function todayKey(): string {
@@ -50,6 +51,7 @@ export function NutritionCard() {
   const [estimating, setEstimating] = useState(false);
   const [editState, setEditState] = useState<EditState | null>(null);
   const [persisting, setPersisting] = useState(false);
+  const [targetKcal, setTargetKcal] = useState(DEFAULT_TARGET_KCAL);
   const dateRef = useRef<string>("");
   const redistributeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -58,15 +60,18 @@ export function NutritionCard() {
     dateRef.current = todayKey();
   }, []);
 
-  // Load meals on mount
+  // Load meals and profile on mount
   useEffect(() => {
     const date = todayKey();
     dateRef.current = date;
 
-    fetch(`/api/nutrition?date=${date}`)
-      .then((r) => r.json())
-      .then((data: { meals?: Meal[] }) => {
-        setMeals(data.meals ?? []);
+    Promise.all([
+      fetch(`/api/nutrition?date=${date}`).then((r) => r.json()) as Promise<{ meals?: Meal[] }>,
+      fetch("/api/profile").then((r) => r.json()) as Promise<{ profile: unknown; tdee: number | null }>,
+    ])
+      .then(([nutritionData, profileData]) => {
+        setMeals(nutritionData.meals ?? []);
+        if (profileData.tdee) setTargetKcal(profileData.tdee);
       })
       .catch((e) => console.error("[NutritionCard] load failed:", e))
       .finally(() => setLoading(false));
@@ -216,7 +221,7 @@ export function NutritionCard() {
   }
 
   const totals = mealTotals(meals);
-  const pct = Math.min(100, Math.round((totals.kcal / TARGET_KCAL) * 100));
+  const pct = Math.min(100, Math.round((totals.kcal / targetKcal) * 100));
 
   return (
     <Panel eyebrow="Today" title="Nutrition">
@@ -228,7 +233,7 @@ export function NutritionCard() {
           ) : (
             <span className="nums text-ink-4 text-2xl font-semibold">{totals.kcal}</span>
           )}
-          <span className="nums text-ink-3 text-xs">/ {TARGET_KCAL} kcal</span>
+          <span className="nums text-ink-3 text-xs">/ {targetKcal} kcal</span>
         </div>
         <div className="bg-ink-2/60 mt-2 h-1.5 overflow-hidden rounded-full">
           <div
