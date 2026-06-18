@@ -36,8 +36,15 @@ export async function getSheetJWT(): Promise<string> {
     throw new Error("[finance] GOOGLE_SERVICE_ACCOUNT_EMAIL or GOOGLE_SERVICE_ACCOUNT_KEY not set");
   }
 
-  // The key is stored with literal \n — convert to real newlines
-  const privateKey = rawKey.replace(/\\n/g, "\n");
+  // Normalise key: handle literal \n, missing PEM headers, or raw base64.
+  let privateKey = rawKey.replace(/\\n/g, "\n").trim();
+  if (!privateKey.includes("-----BEGIN")) {
+    // Raw base64 body — strip any accidental whitespace and wrap in PKCS8 headers.
+    const body = privateKey.replace(/\s+/g, "");
+    // Re-chunk into 64-char lines as PEM requires.
+    const lines = body.match(/.{1,64}/g)?.join("\n") ?? body;
+    privateKey = `-----BEGIN PRIVATE KEY-----\n${lines}\n-----END PRIVATE KEY-----`;
+  }
 
   const now = Math.floor(Date.now() / 1000);
   const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
