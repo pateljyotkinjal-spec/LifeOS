@@ -31,7 +31,8 @@ export async function POST(req: Request) {
     "goal",
   ];
   for (const field of required) {
-    if (p[field] === undefined || p[field] === null || p[field] === "") {
+    const value: unknown = p[field];
+    if (value === undefined || value === null || value === "") {
       return NextResponse.json(
         { error: `Missing required field: ${field}` },
         { status: 400 },
